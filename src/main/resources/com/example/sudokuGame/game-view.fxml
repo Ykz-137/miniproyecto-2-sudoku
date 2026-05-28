@@ -1,0 +1,485 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" styleClass="root" stylesheets="@styless.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.sudokuGame.controller.SudokuController">
+   <top>
+      <HBox alignment="CENTER_LEFT" prefHeight="77.0" prefWidth="600.0" spacing="16.0" BorderPane.alignment="CENTER">
+         <padding>
+            <Insets bottom="12.0" left="16.0" right="16.0" top="12.0" />
+         </padding>
+         <children>
+            <VBox prefHeight="68.0" prefWidth="452.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label nodeOrientation="LEFT_TO_RIGHT" styleClass="game-title" stylesheets="@styless.css" text="Sudoku" textAlignment="CENTER" />
+                  <Label styleClass="game-subtitle" stylesheets="@styless.css" text="6×6 · Bloques 2×3" />
+               </children>
+            </VBox>
+            <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" style="-fx-border-color: gray; -fx-border-radius: 20; -fx-border-width: 3;">
+               <children>
+                  <Label fx:id="lblCounter" styleClass="score-number" stylesheets="@styless.css" text="0" />
+                  <Label styleClass="score-label" stylesheets="@styless.css" text="COMPLETADAS" />
+               </children>
+            </VBox>
+         </children>
+      </HBox>
+   </top>
+   <center>
+      <VBox prefHeight="200.0" prefWidth="100.0" spacing="12.0" BorderPane.alignment="CENTER">
+         <padding>
+            <Insets bottom="16.0" left="16.0" right="16.0" />
+         </padding>
+         <children>
+            <HBox alignment="CENTER_LEFT" minHeight="29.0" prefHeight="29.0" prefWidth="568.0" spacing="8.0">
+               <padding>
+                  <Insets bottom="8.0" left="12.0" right="12.0" top="8.0" />
+               </padding>
+               <children>
+                  <ImageView fx:id="imageIcon" fitHeight="54.0" fitWidth="67.0" pickOnBounds="true" preserveRatio="true" />
+                  <Label fx:id="lblStatusMsg" styleClass="game-subtitle" stylesheets="@styless.css" text="Selecciona una celda para comenzar" textAlignment="CENTER">
+                     <font>
+                        <Font size="18.0" />
+                     </font></Label>
+                  <HBox alignment="CENTER_LEFT" prefHeight="100.0" prefWidth="200.0" spacing="4.0">
+                     <children>
+                        <Label maxWidth="1.7976931348623157E308" styleClass="progress-label" stylesheets="@styless.css" text="Progreso" HBox.hgrow="ALWAYS" />
+                        <ProgressBar fx:id="progressBar" maxWidth="1.7976931348623157E308" prefHeight="20.0" prefWidth="95.0" progress="0.0" stylesheets="@styless.css">
+                           <styleClass>
+                              <String fx:value="progress-bar" />
+                              <String fx:value="status-bar" />
+                           </styleClass>
+                        </ProgressBar>
+                        <Label fx:id="lblProgress" styleClass="progress-label" stylesheets="@styless.css" text="0 / 24" />
+                     </children>
+                  </HBox>
+               </children>
+            </HBox>
+            <HBox prefHeight="254.0" prefWidth="568.0" spacing="16.0">
+               <children>
+                  <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <GridPane fx:id="gridSudoku" alignment="CENTER" hgap="3.0" prefHeight="420.0" prefWidth="420.0" vgap="3.0">
+                          <columnConstraints>
+                            <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" percentWidth="16.66" prefWidth="70.0" />
+                            <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" percentWidth="16.66" prefWidth="70.0" />
+                              <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" percentWidth="16.66" prefWidth="70.0" />
+                              <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" percentWidth="16.66" prefWidth="70.0" />
+                              <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" percentWidth="16.66" prefWidth="70.0" />
+                              <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" percentWidth="16.66" prefWidth="70.0" />
+                          </columnConstraints>
+                          <rowConstraints>
+                            <RowConstraints minHeight="10.0" percentHeight="16.66" prefHeight="70.0" vgrow="ALWAYS" />
+                            <RowConstraints minHeight="10.0" percentHeight="16.66" prefHeight="70.0" vgrow="ALWAYS" />
+                            <RowConstraints minHeight="10.0" percentHeight="16.66" prefHeight="70.0" vgrow="ALWAYS" />
+                              <RowConstraints minHeight="10.0" percentHeight="16.66" prefHeight="70.0" vgrow="ALWAYS" />
+                              <RowConstraints minHeight="10.0" percentHeight="16.66" prefHeight="70.0" vgrow="ALWAYS" />
+                              <RowConstraints minHeight="10.0" percentHeight="16.66" prefHeight="70.0" vgrow="ALWAYS" />
+                          </rowConstraints>
+                           <children>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" text="3" textAlignment="CENTER">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="1">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="2">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="3">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="4">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="5">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.rowIndex="1">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="1">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="1">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="5" GridPane.rowIndex="1">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.rowIndex="2">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="2">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="2">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="2">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="5" GridPane.rowIndex="2">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.rowIndex="3">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.rowIndex="4">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="3">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="4">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="2" GridPane.rowIndex="5">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="1" GridPane.rowIndex="5">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.rowIndex="5">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="3">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="4">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="3" GridPane.rowIndex="5">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="3">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="4">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="5" GridPane.rowIndex="3">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="5" GridPane.rowIndex="4">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="4" GridPane.rowIndex="5">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                              <Label alignment="CENTER" contentDisplay="CENTER" onMouseClicked="#SelectLabel" prefHeight="39.0" prefWidth="59.0" textAlignment="CENTER" GridPane.columnIndex="5" GridPane.rowIndex="5">
+                                 <font>
+                                    <Font name="Copperplate Gothic Bold" size="15.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Label>
+                           </children>
+                        </GridPane>
+                     </children>
+                  </VBox>
+                  <VBox alignment="TOP_CENTER" prefHeight="270.0" prefWidth="180.0">
+                     <children>
+                        <VBox prefHeight="300.0" prefWidth="180.0">
+                           <children>
+                              <Label styleClass="numpad-label" stylesheets="@styless.css" text="INGRESAR NÚMERO" />
+                              <GridPane prefHeight="200.0" prefWidth="188.0">
+                                <columnConstraints>
+                                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                </columnConstraints>
+                                <rowConstraints>
+                                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                    <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                    <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                </rowConstraints>
+                                 <children>
+                                    <Button maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleFour" stylesheets="@styless.css" text="4" GridPane.rowIndex="1">
+                                       <GridPane.margin>
+                                          <Insets bottom="4.0" right="6.0" top="4.0" />
+                                       </GridPane.margin>
+                                       <styleClass>
+                                          <String fx:value="num-btn" />
+                                          <String fx:value="num-4" />
+                                       </styleClass>
+                                       <padding>
+                                          <Insets bottom="2.0" top="2.0" />
+                                       </padding></Button>
+                                    <Button maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleOne" stylesheets="@styless.css" text="1" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS">
+                                       <GridPane.margin>
+                                          <Insets bottom="8.0" right="6.0" top="4.0" />
+                                       </GridPane.margin>
+                                       <styleClass>
+                                          <String fx:value="num-btn" />
+                                          <String fx:value="num-1" />
+                                       </styleClass>
+                                       <padding>
+                                          <Insets bottom="2.0" top="4.0" />
+                                       </padding></Button>
+                                    <Button maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleTwo" stylesheets="@styless.css" text="2" GridPane.columnIndex="1">
+                                       <GridPane.margin>
+                                          <Insets bottom="8.0" left="2.0" right="2.0" top="4.0" />
+                                       </GridPane.margin>
+                                       <styleClass>
+                                          <String fx:value="num-btn" />
+                                          <String fx:value="num-2" />
+                                       </styleClass>
+                                       <padding>
+                                          <Insets bottom="2.0" top="4.0" />
+                                       </padding></Button>
+                                    <Button maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleThree" stylesheets="@styless.css" text="3" GridPane.columnIndex="2">
+                                       <GridPane.margin>
+                                          <Insets bottom="8.0" left="6.0" top="4.0" />
+                                       </GridPane.margin>
+                                       <styleClass>
+                                          <String fx:value="num-btn" />
+                                          <String fx:value="num-3" />
+                                       </styleClass>
+                                       <padding>
+                                          <Insets bottom="2.0" top="4.0" />
+                                       </padding></Button>
+                                    <Button maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleFive" stylesheets="@styless.css" text="5" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                       <GridPane.margin>
+                                          <Insets bottom="4.0" left="2.0" right="2.0" top="4.0" />
+                                       </GridPane.margin>
+                                       <styleClass>
+                                          <String fx:value="num-btn" />
+                                          <String fx:value="num-5" />
+                                       </styleClass>
+                                       <padding>
+                                          <Insets bottom="2.0" top="2.0" />
+                                       </padding></Button>
+                                    <Button maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleSix" stylesheets="@styless.css" text="6" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                                       <GridPane.margin>
+                                          <Insets bottom="4.0" left="6.0" top="4.0" />
+                                       </GridPane.margin>
+                                       <styleClass>
+                                          <String fx:value="num-btn" />
+                                          <String fx:value="num-6" />
+                                       </styleClass>
+                                       <padding>
+                                          <Insets bottom="2.0" top="2.0" />
+                                       </padding></Button>
+                                 </children>
+                              </GridPane>
+                           </children>
+                        </VBox>
+                        <VBox prefHeight="102.0" prefWidth="180.0" spacing="8.0">
+                           <children>
+                              <Button fx:id="btnHelp" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleHelp" prefHeight="32.0" prefWidth="180.0" styleClass="btn-hint" stylesheets="@styless.css" text="💡 Ayuda" VBox.vgrow="ALWAYS" />
+                              <Button fx:id="btnNewGame" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleNewGame" styleClass="btn-new" stylesheets="@styless.css" text="↺ Nuevo juego" VBox.vgrow="ALWAYS" />
+                              <Button fx:id="btnClear" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleClear" styleClass="btn-clear" stylesheets="@styless.css" text="✕ Limpiar" VBox.vgrow="ALWAYS" />
+                              <Button fx:id="btnDelete" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleDelete" styleClass="btn-delete" stylesheets="@styless.css" text="⌫ Borrar" />
+                           </children></VBox>
+                        <VBox prefHeight="200.0" prefWidth="100.0" spacing="5.0" />
+                     </children></VBox>
+               </children>
+            </HBox>
+         </children>
+      </VBox>
+   </center>
+</BorderPane>

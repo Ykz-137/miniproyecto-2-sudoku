@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <style>
+    @keyframes escribir {
+      0%   { transform: rotate(-15deg) translate(0, 0); }
+      25%  { transform: rotate(-12deg) translate(2px, -2px); }
+      50%  { transform: rotate(-15deg) translate(0, 0); }
+      75%  { transform: rotate(-18deg) translate(-2px, 2px); }
+      100% { transform: rotate(-15deg) translate(0, 0); }
+    }
+    .lapiz { 
+      transform-origin: 50px 85px;
+      animation: escribir 1.2s ease-in-out infinite;
+    }
+  </style>
+
+  <g class="lapiz">
+    <!-- Cuerpo del lápiz (hexágono simplificado como rectángulo) -->
+    <rect x="42" y="18" width="16" height="58" rx="2" fill="#F5C842"/>
+    <!-- Líneas decorativas del cuerpo -->
+    <rect x="42" y="18" width="5" height="58" rx="1" fill="#E8B830" opacity="0.5"/>
+    <!-- Borrador rosado -->
+    <rect x="42" y="14" width="16" height="8" rx="2" fill="#F4A7A7"/>
+    <!-- Aro metálico -->
+    <rect x="42" y="21" width="16" height="4" fill="#C0C0C0"/>
+    <!-- Punta (triángulo) -->
+    <polygon points="42,76 58,76 50,92" fill="#FFDEAD"/>
+    <!-- Mina del lápiz -->
+    <polygon points="47,82 53,82 50,92" fill="#555"/>
+    <!-- Línea central -->
+    <line x1="50" y1="22" x2="50" y2="76" stroke="#E8B830" stroke-width="1" opacity="0.4"/>
+  </g>
+</svg>

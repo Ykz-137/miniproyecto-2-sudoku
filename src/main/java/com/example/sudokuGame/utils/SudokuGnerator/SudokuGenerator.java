@@ -1,0 +1,108 @@
+package com.example.sudokuGame.utils.SudokuGnerator;
+
+import com.example.sudokuGame.model.Node.DataTree;
+import com.example.sudokuGame.model.Node.Node;
+import com.example.sudokuGame.model.SudokuPuzzle.SudokuPuzzle;
+import com.example.sudokuGame.utils.SudokuValidator.SudokuValidator;
+
+import java.util.*;
+
+public class SudokuGenerator {
+    private final int rows;
+    private final int cols;
+    private final int rowBlock;
+    private final int colBlock;
+    private final SudokuValidator validator;
+    private DataTree tree;
+    private DataTree solution;
+
+    public SudokuGenerator(int rows, int cols, int rowBlock, int colBlock) {
+        this.rows = rows;
+        this.cols = cols;
+        this.rowBlock = rowBlock;
+        this.colBlock = colBlock;
+        this.validator = new SudokuValidator();
+    }
+
+    public SudokuPuzzle generatePuzzle() {
+        tree = new DataTree();
+        tree.createTree(rows, cols); //Crea el arbol vacio
+        generateSolution(); //Lo rellena
+        removeNumbers(); //Remueve 4 numeros por cada bloque 2x3
+        return new SudokuPuzzle(rows, cols, tree, solution);
+    }
+
+    private void generateSolution() {
+        solve(0, 0);
+    }
+
+    private boolean solve(int row, int col) {
+        if (row == rows) {
+            solution = tree.copyTree() ;
+            return true;
+        }
+
+        int nextRow = (col == cols - 1) ? row + 1 : row; //Baja si se llego al final
+        int nextCol = (col == cols - 1) ? 0 : col + 1; //Vuelve al inicio si llego al final
+
+        Node current = tree.getRoot().getSons().get(col); //Primer Nodo hijo (0,0)
+        //Busca la celda correcta
+        while (current.getRow() != row) {
+            current = current.getSon();
+        }
+
+        // si la celda ya tiene número salta a la siguiente
+        if (current.getValue() != 0) {
+            return solve(nextRow, nextCol);
+        }
+
+        // mezclar números aleatoriamente
+        List<Integer> numbers = new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5, 6));
+        Collections.shuffle(numbers);
+
+        for (int number : numbers) {
+            if (validator.isValid(tree.getRoot(), row, col, number, rows, cols)) {
+                current.setValue(number);
+                if (solve(nextRow, nextCol)) {
+                    return true;
+                }
+                current.setValue(0); // backtrack
+            }
+        }
+        return false;
+    }
+
+    private void removeNumbers() {
+        int cellsToKeep = 2; // números a conservar por bloque
+
+        // recorre cada bloque
+        for (int br = 0; br < rows / rowBlock; br++) {
+            for (int bc = 0; bc < cols / colBlock; bc++) {
+
+                // recolecta todas las celdas del bloque
+                List<List<Integer>> cells = new ArrayList<>();
+                for (int r = br * rowBlock; r < br * rowBlock + rowBlock; r++) {
+                    for (int c = bc * colBlock; c < bc * colBlock + colBlock; c++) {
+                        cells.add(new ArrayList<>(Arrays.asList(r, c)) );
+                    }
+                }
+
+                // mezcla las celdas aleatoriamente
+                Collections.shuffle(cells);
+
+                // borra todas menos las primeras 2
+                for (int i = cellsToKeep; i < cells.size(); i++) {
+                    int row = cells.get(i).get(0);
+                    int col = cells.get(i).get(1);
+
+                    Node node = tree.getRoot().getSons().get(col);
+                    while (node.getRow() != row) {
+                        node = node.getSon();
+                    }
+                    node.setValue(0);
+                }
+            }
+        }
+    }
+
+}
