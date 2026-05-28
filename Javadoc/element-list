@@ -1,0 +1,10 @@
+module:com.example.sudokuGame
+com.example.sudokuGame
+com.example.sudokuGame.controller
+com.example.sudokuGame.model.Node
+com.example.sudokuGame.model.SudokuModel
+com.example.sudokuGame.model.SudokuPuzzle
+com.example.sudokuGame.utils.SudokuGnerator
+com.example.sudokuGame.utils.SudokuSolver
+com.example.sudokuGame.utils.SudokuValidator
+com.example.sudokuGame.view

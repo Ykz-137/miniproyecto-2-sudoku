@@ -17,14 +17,28 @@ import javafx.scene.layout.GridPane;
 import java.util.List;
 
 /**
- * Controlador principal del juego Sudoku.
- * Se encarga de manejar todos los eventos de la interfaz gráfica,
- * comunicar la vista con el modelo y mantener el estado visual del tablero.
- * JavaFX lo instancia automáticamente al cargar el archivo FXML.
+ * Main controller for the Sudoku game.
+ *
+ * <p>This controller manages:
+ * <ul>
+ *     <li>User interactions with the graphical interface</li>
+ *     <li>Communication between the view and the model</li>
+ *     <li>Board rendering and visual updates</li>
+ *     <li>Sudoku validation and game progress</li>
+ * </ul>
+ *
+ * <p>The controller is automatically instantiated by JavaFX
+ * when the FXML file is loaded.
+ *
+ * <p>It follows the MVC (Model-View-Controller) architecture
+ * pattern.
+ *
+ * @author Wilson Pinto Cordoba
+ * @version 1.0
+ * @since 1.0
  */
 public class SudokuController {
 
-    // ── Componentes de la interfaz gráfica (inyectados por JavaFX desde el FXML) ──
     @FXML private Button btnClear;
     @FXML private Button btnDelete;
     @FXML private Button btnHelp;
@@ -37,22 +51,32 @@ public class SudokuController {
     @FXML private Label lblStatusMsg;
     @FXML private ProgressBar progressBar;
 
-    // ── Estado interno del controlador ───────────────────────
-    private SudokuModel model;           // Modelo que contiene la lógica del juego
-    private SudokuPuzzle puzzle;         // Puzzle actual con tablero, solución y prefijados
-    private SudokuValidator validator;   // Validador de movimientos (fila, columna, bloque)
-    private Label selectedLabel = null;  // Celda actualmente seleccionada por el usuario
-    private int totalCells;              // Total de celdas vacías al inicio de la partida
-    private int filledCells = 0;         // Celdas que el usuario ha rellenado correctamente
+
+    private SudokuModel model;
+    private SudokuPuzzle puzzle;
+    private SudokuValidator validator;
+    private Label selectedLabel = null;
+    private int totalCells;
+    private int filledCells = 0;
+    private MessageHelper helper = new MessageHelper();
+
 
     /**
-     * Inicializa el controlador con el modelo del juego.
-     * Este método es llamado desde SudokuView después de cargar el FXML,
-     * ya que JavaFX no permite pasar parámetros al controlador directamente.
-     * Aquí se obtiene el puzzle actual, se crea el validador y se pinta
-     * el tablero por primera vez.
+     * Initializes the controller with the Sudoku model.
      *
-     * @param model El modelo que contiene el generador y el puzzle actual
+     * <p>This method is called from the view after
+     * the FXML file is loaded because JavaFX controllers
+     * cannot directly receive constructor parameters.
+     *
+     * <p>The method initializes:
+     * <ul>
+     *     <li>The current puzzle</li>
+     *     <li>The Sudoku validator</li>
+     *     <li>The board rendering</li>
+     *     <li>The progress display</li>
+     * </ul>
+     *
+     * @param model the Sudoku game model
      */
     public void initModel(SudokuModel model) {
         this.model = model;
@@ -63,13 +87,67 @@ public class SudokuController {
     }
 
     /**
-     * Recorre todos los Labels del GridPane y los pinta según el estado
-     * actual del puzzle en el modelo.
-     * Las celdas con valor prefijado se marcan como no editables y se les
-     * aplica el estilo "cell-prefilled". Las celdas vacías quedan habilitadas
-     * para que el usuario pueda seleccionarlas y escribir en ellas.
-     * También limpia los estilos visuales anteriores para que no queden
-     * residuos de partidas previas.
+     * Helper class used to display status messages
+     * in the Sudoku interface.
+     *
+     * <p>This class manages:
+     * <ul>
+     *     <li>Error messages</li>
+     *     <li>Success messages</li>
+     *     <li>Status label cleanup</li>
+     * </ul>
+     *
+     * <p>The helper updates the visual styles
+     * of the status label according to the
+     * message type.
+     */
+    private class MessageHelper {
+
+        /**
+         * Displays an error message in the status label.
+         *
+         * @param msg error message to display
+         */
+        void showError(String msg) {
+            lblStatusMsg.getStyleClass().remove("cell-error-label");
+            lblStatusMsg.getStyleClass().add("cell-error");
+            lblStatusMsg.setText(msg);
+        }
+
+        /**
+         * Displays a success message in the status label.
+         *
+         * @param msg success message to display
+         */
+        void showSuccess(String msg) {
+            lblStatusMsg.getStyleClass().remove("cell-error");
+            lblStatusMsg.getStyleClass().remove("cell-error-label");
+            lblStatusMsg.setText(msg);
+        }
+
+        /**
+         * Clears the status label and removes
+         * all related visual styles.
+         */
+        void clear() {
+            lblStatusMsg.getStyleClass().remove("cell-error");
+            lblStatusMsg.getStyleClass().remove("cell-error-label");
+            lblStatusMsg.setText("");
+        }
+    }
+
+
+    /**
+     * Renders the Sudoku board in the GridPane.
+     *
+     * <p>The method updates each cell according to
+     * the current puzzle state.
+     *
+     * <ul>
+     *     <li>Prefilled cells are marked as non-editable</li>
+     *     <li>Empty cells are enabled for user interaction</li>
+     *     <li>Previous visual styles are cleared</li>
+     * </ul>
      */
     private void renderBoard() {
         filledCells = 0;
@@ -112,13 +190,12 @@ public class SudokuController {
     }
 
     /**
-     * Maneja el evento de clic sobre una celda del tablero.
-     * Quita el estilo "selected" de la celda anteriormente seleccionada,
-     * marca la nueva celda como seleccionada y limpia cualquier mensaje
-     * de error visible. También solicita el foco al GridPane para que
-     * los eventos de teclado funcionen correctamente.
+     * Handles cell selection events.
      *
-     * @param event El evento de ratón que contiene la celda clickeada
+     * <p>The selected cell is highlighted and
+     * previous selections are cleared.
+     *
+     * @param event mouse click event
      */
     @FXML
     void SelectLabel(MouseEvent event) {
@@ -127,42 +204,68 @@ public class SudokuController {
         }
         selectedLabel = (Label) event.getSource();
         selectedLabel.getStyleClass().add("selected");
-        lblStatusMsg.getStyleClass().remove("cell-error-label");
-        lblStatusMsg.getStyleClass().remove("cell-error");
-        lblStatusMsg.setText("");
+        helper.clear();
         gridSudoku.requestFocus();
     }
 
-    // ── Manejadores de los botones numéricos (1 al 6) ────────
 
-    /** Escribe el número 1 en la celda seleccionada */
+
+    /**
+     * Inserts number 1 into the selected cell.
+     *
+     * @param event button action event
+     */
     @FXML void handleOne(ActionEvent event)   { setNumber(1); }
-    /** Escribe el número 2 en la celda seleccionada */
+    /**
+     * Inserts number 2 into the selected cell.
+     *
+     * @param event button action event
+     */
     @FXML void handleTwo(ActionEvent event)   { setNumber(2); }
-    /** Escribe el número 3 en la celda seleccionada */
+    /**
+     * Inserts number 3 into the selected cell.
+     *
+     * @param event button action event
+     */
     @FXML void handleThree(ActionEvent event) { setNumber(3); }
-    /** Escribe el número 4 en la celda seleccionada */
+    /**
+     * Inserts number 4 into the selected cell.
+     *
+     * @param event button action event
+     */
     @FXML void handleFour(ActionEvent event)  { setNumber(4); }
-    /** Escribe el número 5 en la celda seleccionada */
+    /**
+     * Inserts number 5 into the selected cell.
+     *
+     * @param event button action event
+     */
     @FXML void handleFive(ActionEvent event)  { setNumber(5); }
-    /** Escribe el número 6 en la celda seleccionada */
+    /**
+     * Inserts number 6 into the selected cell.
+     *
+     * @param event button action event
+     */
     @FXML void handleSix(ActionEvent event)   { setNumber(6); }
 
     /**
-     * Método central para escribir un número en la celda seleccionada.
-     * Primero verifica que la celda no sea prefijada consultando al modelo.
-     * Luego valida si el número es correcto según las reglas del Sudoku
-     * (sin repetir en fila, columna ni bloque 2x3). Si el número es inválido,
-     * lo escribe igual pero marca la celda con estilo de error. Si es válido,
-     * lo escribe con el estilo de color correspondiente al número.
-     * Al final verifica si el puzzle está completo para mostrar el mensaje
-     * de felicitación.
+     * Inserts a number into the selected cell.
      *
-     * @param number El número del 1 al 6 que se quiere escribir
+     * <p>The method validates:
+     * <ul>
+     *     <li>If a cell is selected</li>
+     *     <li>If the cell is editable</li>
+     *     <li>If the move follows Sudoku rules</li>
+     * </ul>
+     *
+     * <p>Valid numbers are displayed normally,
+     * while invalid numbers are marked visually
+     * as errors.
+     *
+     * @param number value to insert
      */
     private void setNumber(int number) {
         if (selectedLabel == null) {
-            lblStatusMsg.setText("Selecciona una celda primero");
+            helper.showError("Selecciona una celda primero");
             return;
         }
 
@@ -170,14 +273,14 @@ public class SudokuController {
         int row = pos[0];
         int col = pos[1];
 
-        // Verificar que la celda no sea prefijada antes de cualquier otra cosa
+
         boolean allowed = puzzle.setNumber(row, col, number);
         if (!allowed) {
-            lblStatusMsg.setText("Celda fija, no se puede modificar");
+            helper.showError("Celda fija, no se puede modificar");
             return;
         }
 
-        // Validar si el número cumple las reglas del Sudoku
+
         boolean valid = validator.isValid(
                 puzzle.getBoard().getRoot(), row, col, number,
                 puzzle.getRows(), puzzle.getCols()
@@ -185,39 +288,34 @@ public class SudokuController {
 
         String prev = selectedLabel.getText();
 
-        // Quitar estilos de color anteriores antes de asignar el nuevo
+
         selectedLabel.getStyleClass().removeAll(
                 "cell-num-1-label","cell-num-2-label","cell-num-3-label",
                 "cell-num-4-label","cell-num-5-label","cell-num-6-label","selected"
         );
 
         if (!valid) {
-            // Número inválido: se escribe igual pero se marca visualmente como error
+
             selectedLabel.setText(String.valueOf(number));
             selectedLabel.getStyleClass().add("cell-error");
-            lblStatusMsg.getStyleClass().remove("cell-error");
-            lblStatusMsg.getStyleClass().add("cell-error-label");
-            lblStatusMsg.setText("¡Número repetido en fila, columna o bloque!");
+            helper.showError("¡Número repetido en fila, columna o bloque!");
         } else {
-            // Número válido: se escribe con el estilo de color del número
+
             selectedLabel.setText(String.valueOf(number));
             selectedLabel.getStyleClass().removeAll("selected", "cell-error");
             selectedLabel.getStyleClass().add("cell-num-" + number + "-label");
-            lblStatusMsg.getStyleClass().remove("cell-error");
-            lblStatusMsg.getStyleClass().remove("cell-error-label");
-            lblStatusMsg.setText("");
+            helper.clear();
         }
 
-        // Actualizar el progreso solo si la celda estaba vacía antes
+
         if (prev == null || prev.isEmpty()) {
             filledCells++;
             updateProgress();
         }
         selectedLabel = null;
 
-        // Verificar si el jugador completó el Sudoku correctamente
         if (valid && puzzle.isComplete()) {
-            lblStatusMsg.setText("¡Felicidades, completaste el Sudoku! 🎉");
+            helper.showSuccess("¡Felicidades, completaste el Sudoku! 🎉");
             win++;
             lblCounter.setText(String.valueOf(win));
             progressBar.setProgress(1.0);
@@ -225,22 +323,22 @@ public class SudokuController {
     }
 
     /**
-     * Borra el contenido de la celda actualmente seleccionada.
-     * No permite borrar celdas prefijadas. Actualiza el modelo
-     * poniendo el valor 0 en esa posición, limpia los estilos
-     * visuales de la celda y descuenta una celda del progreso
-     * si la celda tenía un valor escrito.
+     * Deletes the value from the selected cell.
      *
-     * @param event El evento del botón Borrar (puede ser null si se llama desde teclado)
+     * <p>Fixed cells cannot be deleted.
+     * The board state and progress bar
+     * are updated accordingly.
+     *
+     * @param event button action event
      */
     @FXML
     void handleDelete(ActionEvent event) {
         if (selectedLabel == null) {
-            lblStatusMsg.setText("Selecciona una celda primero");
+            helper.showError("Selecciona una celda primero");
             return;
         }
         if (selectedLabel.getStyleClass().contains("prefilled")) {
-            lblStatusMsg.setText("No puedes borrar una celda fija");
+            helper.showError("No puedes borrar una celda fija");
             selectedLabel.getStyleClass().remove("selected");
             selectedLabel = null;
             return;
@@ -251,7 +349,7 @@ public class SudokuController {
         int col = pos[1];
 
         String prev = selectedLabel.getText();
-        puzzle.setNumber(row, col, 0); // Borrar en el modelo
+        puzzle.setNumber(row, col, 0);
         selectedLabel.setText("");
         selectedLabel.getStyleClass().removeAll(
                 "selected", "cell-error",
@@ -259,9 +357,9 @@ public class SudokuController {
                 "cell-num-4-label","cell-num-5-label","cell-num-6-label"
         );
         selectedLabel = null;
-        lblStatusMsg.setText("");
+        helper.clear();
 
-        // Descontar del progreso solo si la celda tenía un valor
+
         if (prev != null && !prev.isEmpty()) {
             filledCells = Math.max(0, filledCells - 1);
             updateProgress();
@@ -269,20 +367,20 @@ public class SudokuController {
     }
 
     /**
-     * Obtiene una pista del SudokuSolver y la aplica automáticamente
-     * en el tablero. El solver elige al azar una celda que esté vacía
-     * o tenga un valor incorrecto y coloca el valor correcto de la solución.
-     * Actualiza el modelo, la vista y el progreso. Si el tablero ya
-     * está completo y correcto, informa al usuario.
+     * Applies a hint generated by the Sudoku solver.
      *
-     * @param event El evento del botón Ayuda
+     * <p>A random incorrect or empty cell
+     * is automatically filled with the
+     * correct value from the solution.
+     *
+     * @param event button action event
      */
     @FXML
     void handleHelp(ActionEvent event) {
         List<Integer> hint = SudokuSolver.getHint(puzzle);
 
         if (hint.isEmpty()) {
-            lblStatusMsg.setText("¡El tablero ya está correcto!");
+            helper.showSuccess("¡El tablero ya está correcto!");
             return;
         }
 
@@ -290,9 +388,9 @@ public class SudokuController {
         int hintCol = hint.get(1);
         int hintVal = hint.get(2);
 
-        puzzle.setNumber(hintRow, hintCol, hintVal); // Aplicar en el modelo
+        puzzle.setNumber(hintRow, hintCol, hintVal);
 
-        // Buscar el Label correspondiente en el GridPane y actualizarlo
+
         for (javafx.scene.Node node : gridSudoku.getChildren()) {
             if (!(node instanceof Label label)) continue;
             int[] pos = (int[]) label.getUserData();
@@ -313,22 +411,22 @@ public class SudokuController {
                 break;
             }
         }
-        lblStatusMsg.setText("Pista aplicada en fila " + hintRow + ", columna " + hintCol);
+        helper.showSuccess("Pista aplicada en fila " + hintRow + ", columna " + hintCol);
 
         if (puzzle.isComplete()) {
-            lblStatusMsg.setText("¡Felicidades, completaste el Sudoku! 🎉");
+            helper.showSuccess("¡Felicidades, completaste el Sudoku! 🎉");
             win++;
             lblCounter.setText(String.valueOf(win));
         }
     }
 
     /**
-     * Genera una nueva partida llamando al modelo para que cree
-     * un puzzle diferente. Limpia el estado visual de la celda
-     * seleccionada si había alguna, borra el mensaje de estado
-     * y llama a renderBoard() para pintar el nuevo tablero.
+     * Generates a new Sudoku puzzle.
      *
-     * @param event El evento del botón Nuevo Juego
+     * <p>The current board state is cleared
+     * and a new puzzle is rendered.
+     *
+     * @param event button action event
      */
     @FXML
     void handleNewGame(ActionEvent event) {
@@ -339,17 +437,16 @@ public class SudokuController {
                     "cell-num-4-label","cell-num-5-label","cell-num-6-label");
             selectedLabel = null;
         }
-        lblStatusMsg.setText("");
+        helper.clear();
         renderBoard();
     }
 
     /**
-     * Borra todos los números escritos por el usuario, dejando intactas
-     * las celdas prefijadas. Recorre el GridPane y para cada celda que
-     * no sea "cell-prefilled" limpia el texto, los estilos y pone el
-     * valor 0 en el modelo. Reinicia el contador de progreso a cero.
+     * Clears all user-entered values from the board.
      *
-     * @param event El evento del botón Limpiar
+     * <p>Prefilled cells remain unchanged.
+     *
+     * @param event button action event
      */
     @FXML
     void handleClear(ActionEvent event) {
@@ -367,30 +464,26 @@ public class SudokuController {
         }
         filledCells = 0;
         selectedLabel = null;
-        lblStatusMsg.setText("");
-        lblStatusMsg.getStyleClass().remove("cell-error-label");
-        lblStatusMsg.getStyleClass().remove("cell-error");
+        helper.clear();
         updateProgress();
     }
 
     /**
-     * Método llamado automáticamente por JavaFX al cargar el FXML,
-     * antes de que initModel() sea invocado. Recorre todos los Labels
-     * del GridPane para asignarles el estilo base "cell", guardar su
-     * posición real (fila, columna) en userData para usarla después
-     * sin depender de GridPane.getRowIndex() que puede devolver null,
-     * y asignar el listener de clic. También configura los eventos de
-     * teclado: Delete/Backspace borran la celda, los dígitos 1-6 escriben
-     * el número, y cualquier otro dígito muestra un mensaje de error.
-     * Por último carga la imagen del lápiz en el ImageView.
+     * Initializes JavaFX components after loading the FXML.
+     *
+     * <p>This method:
+     * <ul>
+     *     <li>Configures board cell styles</li>
+     *     <li>Stores cell coordinates</li>
+     *     <li>Registers mouse and keyboard events</li>
+     *     <li>Loads interface resources</li>
+     * </ul>
      */
     @FXML
     public void initialize() {
         for (javafx.scene.Node node : gridSudoku.getChildren()) {
             if (node instanceof Label label) {
                 label.getStyleClass().add("cell");
-                // Guardar posición real como propiedad del nodo para evitar
-                // problemas con GridPane.getRowIndex() que puede retornar null
                 label.setUserData(new int[]{
                         orZero(GridPane.getRowIndex(node)),
                         orZero(GridPane.getColumnIndex(node))
@@ -399,7 +492,6 @@ public class SudokuController {
             }
         }
 
-        // Configurar eventos de teclado sobre el GridPane
         gridSudoku.setOnKeyPressed(event -> {
             switch (event.getCode()) {
                 case DELETE, BACK_SPACE -> handleDelete(null);
@@ -410,17 +502,12 @@ public class SudokuController {
                 case DIGIT5, NUMPAD5 -> setNumber(5);
                 case DIGIT6, NUMPAD6 -> setNumber(6);
                 default -> {
-                    // Si el usuario digita un número fuera del rango 1-6, mostrar error
                     String key = event.getText();
                     if (key != null && !key.isEmpty() && Character.isDigit(key.charAt(0))) {
                         if (selectedLabel != null) {
-                            lblStatusMsg.getStyleClass().remove("cell-error-label");
-                            lblStatusMsg.getStyleClass().add("cell-error");
-                            lblStatusMsg.setText("Número no válido, ingresa del 1 al 6");
+                            helper.showError("Número no válido, ingresa del 1 al 6");
                         } else {
-                            lblStatusMsg.getStyleClass().remove("cell-error");
-                            lblStatusMsg.getStyleClass().add("cell-error-label");
-                            lblStatusMsg.setText("Selecciona una celda primero");
+                            helper.showError("Selecciona una celda primero");
                         }
                     }
                 }
@@ -428,7 +515,6 @@ public class SudokuController {
         });
         gridSudoku.setFocusTraversable(true);
 
-        // Cargar la imagen del lápiz en el ImageView del encabezado
         java.io.InputStream imgStream = getClass().getResourceAsStream(
                 "/com/example/sudokuGame/lapiz.png"
         );
@@ -439,26 +525,21 @@ public class SudokuController {
     }
 
     /**
-     * Convierte un Integer que puede ser null a un int seguro.
-     * Se usa al leer GridPane.getRowIndex() y getColumnIndex() porque
-     * JavaFX devuelve null cuando el índice es 0 (valor por defecto).
+     * Converts a nullable Integer into a safe int value.
      *
-     * @param val El Integer a convertir, puede ser null
-     * @return El valor int, o 0 si val es null
+     * @param val integer value that may be null
+     * @return the integer value or 0 if null
      */
     private int orZero(Integer val) {
         return val == null ? 0 : val;
     }
 
     /**
-     * Recorre la estructura de árbol del puzzle para encontrar el nodo
-     * que corresponde a una posición específica (fila, columna).
-     * Accede primero a la columna correcta desde los hijos del nodo raíz,
-     * y luego baja por la cadena de nodos hijo hasta encontrar la fila.
+     * Retrieves a node from the Sudoku tree structure.
      *
-     * @param col La columna del nodo buscado (0-5)
-     * @param row La fila del nodo buscado (0-5)
-     * @return El nodo en esa posición, o null si no existe
+     * @param col target column
+     * @param row target row
+     * @return node at the specified position
      */
     private Node getTreeNode(int col, int row) {
         Node n = puzzle.getBoard().getRoot().getSons().get(col);
@@ -467,10 +548,11 @@ public class SudokuController {
     }
 
     /**
-     * Actualiza la barra de progreso y el label que muestra "X / 24"
-     * según cuántas celdas ha rellenado el usuario sobre el total de
-     * celdas vacías que tenía el puzzle al inicio.
-     * Si no hay celdas jugables (totalCells = 0), muestra 0 / 0.
+     * Updates the game progress display.
+     *
+     * <p>The progress bar and label are updated
+     * according to the number of correctly
+     * filled cells.
      */
     private void updateProgress() {
         if (totalCells == 0) {
